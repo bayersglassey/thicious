@@ -1,1 +1,5 @@
-gcc -std=c99 -o main main.c
+
+# FOR TESTING INDIVIDUAL C FILES:
+gcc -std=c99 -o main item.c hello.c
+
+#gcc -std=c99 -o main str.c item.c stack.c word.c parser.c main.c

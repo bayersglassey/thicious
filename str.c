@@ -1,9 +1,13 @@
 
 // String utility functions
 
-#include "str.h"
 #include <string.h>
 #include <stdlib.h>
+#include <stdbool.h>
+
+#include "str.h"
+
+
 
 char *strclonen(const char *s, size_t len){
     char *new_s = malloc(sizeof(char) * (len + 1));

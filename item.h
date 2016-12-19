@@ -1,17 +1,14 @@
 
+
+#ifndef _ITEM_H_
+#define _ITEM_H_
+
 struct itemtype;
 
 struct item;
 
-typedef struct item *(item_copy)(struct item *);
-typedef void (item_delete)(struct item *);
-
-struct stack;
-
-typedef void stack_action(struct stack *);
-
-struct word;
-
+typedef struct item *(item_copy)(struct item *item_to, struct item *item_from);
+typedef void (item_delete)(struct item *item);
 
 
 
@@ -28,15 +25,14 @@ struct itemtype *new_itemtype(
     const char *name,
     bool is_copyable,
     bool is_deletable,
-    bool is_volatile
-){
-    struct itemtype *itemtype = malloc(sizeof(struct itemtype));
-    itemtype->name = strclone(name);
-    itemtype->is_copyable = is_copyable;
-    itemtype->is_deletable = is_deletable;
-    itemtype->is_volatile = is_volatile;
-    return itemtype;
-}
+    bool is_volatile,
+    item_copy *copy,
+    item_delete *delete
+);
+
+void init_itemtypes();
+
+
 
 
 struct item {
@@ -51,32 +47,17 @@ struct item {
     } data;
 };
 
-void init_item_null(struct item *item){
-    item->type = NULL;
-    item->data.i = 0;
-}
 
-struct stack {
-    struct stack *prev;
-    int prev_overlap;
-    int len;
-    struct item items[];
-};
 
-struct stack *new_stack(struct stack *prev, int prev_overlap, int len){
-    struct stack *stack = malloc(sizeof(struct stack) + sizeof(struct item) * len);
-    stack->prev = prev;
-    stack->prev_overlap = prev_overlap;
-    stack->len = len;
-    {
-        //int i=0;
-        for(int i=0; i<len; i++){
-            //init_item_null(stack->items[i]);
-        }
-    }
-    return stack;
-}
+
+struct itemtype *itemtype_null = NULL;
+void init_item_null(struct item *item);
+
+struct itemtype *itemtype_int = NULL;
+void init_item_int(struct item *item, int i);
 
 
 
 
+
+#endif
