@@ -7,6 +7,13 @@
 #include "stack.h"
 
 
+struct stack {
+    struct stack *prev;
+    int prev_overlap;
+    int len;
+    struct item items[];
+};
+
 
 struct stack *new_stack(struct stack *prev, int prev_overlap, int len){
     struct stack *stack = malloc(sizeof(struct stack) + sizeof(struct item) * len);

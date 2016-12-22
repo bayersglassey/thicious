@@ -5,7 +5,16 @@
 #include <string.h>
 
 #include "item.h"
-#include "str.h"
+
+
+struct itemtype {
+    char *name; // owned, non-NULL, '\0'-terminated
+    bool is_copyable;
+    bool is_deletable;
+    bool is_volatile;
+    item_copy *copy;
+    item_delete *delete;
+};
 
 
 
@@ -28,12 +37,8 @@ struct itemtype *new_itemtype(
 }
 
 
-typedef struct item *(item_copy)(struct item *);
-typedef void (item_delete)(struct item *);
 
-
-
-struct item *item_copy_memcpy(struct item *item_to, struct item *item_from){
+void item_copy_memcpy(struct item *item_to, struct item *item_from){
     memcpy(item_from, item_to, sizeof(struct item));
 }
 
@@ -42,9 +47,12 @@ void item_delete_noop(struct item *item){
 
 
 
+struct itemtype *itemtype_null;
+struct itemtype *itemtype_int;
+
 void init_itemtypes(){
-    itemtype_null       = new_itemtype("null"      ,  true,  true, false, &item_copy_memcpy  , &item_delete_noop);
-    itemtype_int        = new_itemtype("int"       ,  true,  true, false, &item_copy_memcpy  , &item_delete_noop);
+    struct itemtype *itemtype_null = new_itemtype("null"      ,  true,  true, false, &item_copy_memcpy  , &item_delete_noop);
+    struct itemtype *itemtype_int  = new_itemtype("int"       ,  true,  true, false, &item_copy_memcpy  , &item_delete_noop);
 }
 
 

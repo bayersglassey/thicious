@@ -3,23 +3,37 @@
 #ifndef _ITEM_H_
 #define _ITEM_H_
 
+#include "str.h"
+
+
 struct itemtype;
 
+union itemdata;
 struct item;
 
-typedef struct item *(item_copy)(struct item *item_to, struct item *item_from);
+
+
+union item_data {
+    struct item *item_ptr;
+    char c;
+    char *c_ptr;
+    int i;
+    int *i_ptr;
+    void *p;
+};
+
+struct item {
+    int i;
+    struct itemtype *type;
+    union item_data data;
+};
+
+
+
+typedef void (item_copy)(struct item *item_to, struct item *item_from);
 typedef void (item_delete)(struct item *item);
 
 
-
-struct itemtype {
-    char *name; // owned, non-NULL, '\0'-terminated
-    bool is_copyable;
-    bool is_deletable;
-    bool is_volatile;
-    item_copy *copy;
-    item_delete *delete;
-};
 
 struct itemtype *new_itemtype(
     const char *name,
@@ -34,26 +48,13 @@ void init_itemtypes();
 
 
 
-
-struct item {
-    struct itemtype *type;
-    union {
-        struct item *item_ptr;
-        char c;
-        char *c_ptr;
-        int i;
-        int *i_ptr;
-        void *p;
-    } data;
-};
+item_copy item_copy_memcpy;
+item_delete item_delete_noop;
 
 
-
-
-struct itemtype *itemtype_null = NULL;
+extern struct itemtype *itemtype_null;
+extern struct itemtype *itemtype_int;
 void init_item_null(struct item *item);
-
-struct itemtype *itemtype_int = NULL;
 void init_item_int(struct item *item, int i);
 
 
