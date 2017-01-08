@@ -6,7 +6,7 @@
 #include <string.h>
 #include <stdbool.h>
 
-#include "parser.h"
+#include "lexer.h" // struct lexer_t
 
 
 
