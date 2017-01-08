@@ -1,9 +1,8 @@
 
 // String utility functions
 
-#include <string.h>
-#include <stdlib.h>
-#include <stdbool.h>
+#include <string.h> // memcpy
+#include <stdlib.h> // malloc
 
 #include "str.h"
 

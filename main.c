@@ -8,10 +8,6 @@
 
 #include "parser.h"
 
-typedef int bool;
-#define true 1
-#define false 0
-
 
 
 // Values are NOT boxed, but they are required to all be the same size. They all consist of header + body.

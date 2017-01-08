@@ -9,6 +9,26 @@
 #include "str.h"
 
 
+/*
+    main() should (for now) get lines from standard input.
+    It's NOT the parser's job to get these lines, nor are these lines gotten via get_c().
+    The parser's get_c() should work on these lines, or on raw io buffers, or on char buffers gotten from wherever.
+
+    BACKENDS. E.g. get_token() should have a backend which parses a new token using get_c(), but also a backend
+    which uses a pre-lexed list of tokens.
+    Likewise, get_c() should be able to use a raw string, or getc(), or whatever else.
+
+    No wait: The streams should not use raw io streams in the backend; or anyway they should implement their own
+    blocking.
+    So that our REPL can do multi-line stuff.
+    Parse_node or whatever should EITHER return a node, an error, or a paused (blocking) version of itself.
+    REPL gets lines, feeds them to parser, does different things for node, error, blocking.
+
+    Our types are charstream and tokenstream. They're essentially stacks with finite lookahead.
+    Finite meaning: there is a constant upper bound on how far ahead you can look.
+
+*/
+
 
 void get_c(){
     prev_c = cur_c;
