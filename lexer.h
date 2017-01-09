@@ -4,9 +4,9 @@
 #define _LEXER_H_
 
 
+struct token;
 enum token_type;
 union token_data;
-struct token;
 
 struct tokenlist_node;
 struct tokenlist;
@@ -16,6 +16,8 @@ struct lexer;
 
 
 
+struct token_init(struct token *ptr);
+struct token_cleanup(struct token *ptr);
 
 struct tokenlist_node *tokenlist_node_create();
 void tokenlist_node_destroy(struct tokenlist_node *ptr);

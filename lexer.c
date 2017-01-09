@@ -39,6 +39,32 @@ union token_data {
     struct tokenlist *tokenlist;
 };
 
+struct token_init(struct token *ptr, enum token_node_type type){
+    ptr->text=NULL;
+    ptr->type=type;
+    switch(ptr->type){
+        case token_type_number:
+            ptr->data.number = 0; break;
+        case token_type_tokenlist:
+            ptr->data.tokenlist = NULL; break;
+        case token_type_string:
+            ptr->data.string = NULL; break;
+        default: break;
+    }
+}
+struct token_cleanup(struct token *ptr){
+    free(ptr->text);
+    switch(ptr->type){
+        case token_type_tokenlist:
+            tokenlist_destroy(ptr->data.tokenlist); break;
+        case token_type_string:
+            free(ptr->data.string); break;
+        default: break;
+    }
+}
+
+
+
 
 struct tokenlist_node {
     int refcount;
@@ -48,15 +74,54 @@ struct tokenlist_node {
 };
 
 
+struct tokenlist_node *tokenlist_node_create(){
+    struct tokenlist_node *ptr=malloc(sizeof(struct tokenlist_node));
+    if(ptr==NULL)return;
+    ptr->refcount=0;
+    ptr->prev=NULL;
+    ptr->next=NULL;
+    token_init(&ptr->token);
+    return ptr;
+}
+void tokenlist_node_destroy(struct tokenlist_node *ptr){
+    if(ptr==NULL)return;
+    token_cleanup(&ptr->token);
+    free(ptr);
+}
+void tokenlist_node_attach(struct tokenlist_node *ptr){
+    if(ptr==NULL)return;
+    ptr->refcount++;
+}
+void tokenlist_node_detach(struct tokenlist_node *ptr){
+    if(ptr==NULL)return;
+    ptr->refcount--;
+    if(ptr->refcount <= 0){
+        tokenlist_node_destroy(ptr);
+    }
+}
+
+
+
+
+
+
 struct tokenlist {
     struct tokenlist *start;
     struct tokenlist *end;
 };
 
 
+
+
+
+
 struct lexer {
     int dummy;
 };
+
+
+
+
 
 
 
