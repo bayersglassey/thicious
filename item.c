@@ -39,8 +39,8 @@ struct itemtype *new_itemtype(
 
 
 
-void item_copy_memcpy(struct item *item_to, struct item *item_from){
-    memcpy(item_from, item_to, sizeof(struct item));
+void item_copy_memmove(struct item *item_to, struct item *item_from){
+    memmove(item_from, item_to, sizeof(struct item));
 }
 
 void item_delete_noop(struct item *item){
@@ -52,8 +52,8 @@ struct itemtype *itemtype_null;
 struct itemtype *itemtype_int;
 
 void init_itemtypes(){
-    struct itemtype *itemtype_null = new_itemtype("null"      ,  true,  true, false, &item_copy_memcpy  , &item_delete_noop);
-    struct itemtype *itemtype_int  = new_itemtype("int"       ,  true,  true, false, &item_copy_memcpy  , &item_delete_noop);
+    struct itemtype *itemtype_null = new_itemtype("null"      ,  true,  true, false, &item_copy_memmove  , &item_delete_noop);
+    struct itemtype *itemtype_int  = new_itemtype("int"       ,  true,  true, false, &item_copy_memmove  , &item_delete_noop);
 }
 
 

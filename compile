@@ -1,3 +1,3 @@
 
 # gcc -std=c99 -pedantic -o main str.c item.c stack.c word.c parser.c main.c
-gcc -std=c99 -pedantic -o main str.c lexer.c main.c
+gcc -std=c99 -pedantic -o main string.c lexer.c main.c

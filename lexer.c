@@ -1,18 +1,13 @@
 
 
+#include <stdio.h> // perror
 #include <stdlib.h> // malloc, free
 
 #include "lexer.h"
 
 /*
-    Lexers are like streams -- which are like stacks which can only pop, not push.
-    We may eventually require lookahead -- probably of 1 token at most.
-    Let's keep tokens as strings, and keep all whitespace tokens too.
-    Perhaps we will want '\n' to be their own tokens, possibly with further whitespace before/after.
-
-    Lexers are just functions from strings to lists of tokens.
-    What kind of list? Goddamit C...
-    Ah -- something like a STREAM. Right? Ok, so singly-linked.
+    Lexers store some state, like the symbol table, row, col, tabs, and whether this line will be code, comment, or string.
+    Lexers take strings and return tokenlists.
 */
 
 
@@ -25,6 +20,7 @@ struct token {
 enum token_type {
     token_type_none,
     token_type_whitespace,
+    token_type_newline,
     token_type_number,
     token_type_name,
     token_type_op,
@@ -39,7 +35,8 @@ union token_data {
     struct tokenlist *tokenlist;
 };
 
-struct token_init(struct token *ptr, enum token_node_type type){
+void token_init(struct token *ptr, enum token_node_type type){
+    if(ptr==NULL)return;
     ptr->text=NULL;
     ptr->type=type;
     switch(ptr->type){
@@ -52,7 +49,8 @@ struct token_init(struct token *ptr, enum token_node_type type){
         default: break;
     }
 }
-struct token_cleanup(struct token *ptr){
+void token_cleanup(struct token *ptr){
+    if(ptr==NULL)return;
     free(ptr->text);
     switch(ptr->type){
         case token_type_tokenlist:
@@ -74,18 +72,23 @@ struct tokenlist_node {
 };
 
 
-struct tokenlist_node *tokenlist_node_create(){
+struct tokenlist_node *tokenlist_node_create(enum token_type type){
     struct tokenlist_node *ptr=malloc(sizeof(struct tokenlist_node));
-    if(ptr==NULL)return;
+    if(ptr==NULL){
+        perror("Could not allocate struct tokenlist_node");
+        return;
+    }
     ptr->refcount=0;
     ptr->prev=NULL;
     ptr->next=NULL;
-    token_init(&ptr->token);
+    token_init(&ptr->token, type);
     return ptr;
 }
 void tokenlist_node_destroy(struct tokenlist_node *ptr){
     if(ptr==NULL)return;
     token_cleanup(&ptr->token);
+    if(ptr->prev!=NULL)ptr->prev->next=NULL;
+    if(ptr->next!=NULL)ptr->next->prev=NULL;
     free(ptr);
 }
 void tokenlist_node_attach(struct tokenlist_node *ptr){
@@ -99,16 +102,82 @@ void tokenlist_node_detach(struct tokenlist_node *ptr){
         tokenlist_node_destroy(ptr);
     }
 }
-
+struct tokenlist_node *tokenlist_node_next(struct tokenlist_node *node, struct tokenlist_node *end){
+    return node==end? NULL : node->next;
+}
 
 
 
 
 
 struct tokenlist {
-    struct tokenlist *start;
-    struct tokenlist *end;
+    /*
+        If start is NULL, end should be NULL also.
+        Otherwise, they should be the start and end of a doubly-linked list.
+        This list can be a slice of a longer list -- that is,
+        start->prev and end->next can be non-NULL.
+        In that case pushing to the list no longer makes sense, and throws an error.
+        How do we thow/catch errors in C?..
+    */
+    struct tokenlist_node *start;
+    struct tokenlist_node *end;
 };
+
+struct tokenlist *tokenlist_create(struct tokenlist_node *start, struct tokenlist_node *end){
+    struct tokenlist *ptr = malloc(sizeof(struct tokenlist));
+    if(ptr==NULL){
+        perror("Could not allocate struct tokenlist");
+        return;
+    }
+    prt->start = start;
+    prt->end = end;
+    struct tokenlist_node *node = start;
+    while(node != NULL){
+        struct tokenlist_node *next = tokenlist_node_next(node, end);
+        tokenlist_node_attach(node);
+        node = next;
+    }
+    return ptr;
+}
+void tokenlist_destroy(struct tokenlist *ptr){
+    if(ptr==NULL)return;
+    struct tokenlist_node *node = ptr->start;
+    struct tokenlist_node *end = ptr->end;
+    while(node != NULL){
+        struct tokenlist_node *next = tokenlist_node_next(node, end);
+        tokenlist_node_detach(node);
+        node = next;
+    }
+    free(ptr);
+}
+struct tokenlist *tokenlist_copy(struct tokenlist *ptr){
+    if(ptr==NULL)return NULL;
+    return tokenlist_create(ptr->start, ptr->end);
+}
+void tokenlist_pop(struct tokenlist *ptr){
+    if(ptr==NULL)return;
+    if(ptr->start == NULL)return;
+    tokenlist_node_detach(ptr->start);
+    if(ptr->start == ptr->end){
+        ptr->start = NULL;
+        ptr->end = NULL;
+    }else{
+        ptr->start = ptr->start->next;
+    }
+}
+struct token *tokenlist_peek(struct tokenlist *ptr, int n){
+    if(ptr==NULL)return NULL;
+    struct tokenlist_node *node = ptr->start;
+    struct tokenlist_node *end = ptr->end;
+    while(n>0 && node != NULL){
+        struct tokenlist_node *next = tokenlist_node_next(node, end);
+        node = next;
+        n--;
+    }
+    if(node==NULL)return NULL;
+    return &node->token;
+}
+
 
 
 
@@ -116,7 +185,7 @@ struct tokenlist {
 
 
 struct lexer {
-    int dummy;
+    struct tokenlist *lhs;
 };
 
 

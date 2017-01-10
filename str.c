@@ -1,7 +1,7 @@
 
 // String utility functions
 
-#include <string.h> // memcpy
+#include <string.h> // memmove
 #include <stdlib.h> // malloc
 
 #include "str.h"
@@ -10,7 +10,7 @@
 
 char *strclonen(const char *s, size_t len){
     char *new_s = malloc(sizeof(char) * (len + 1));
-    if(s != NULL)memcpy(new_s, s, sizeof(char) * len);
+    if(s != NULL)memmove(new_s, s, sizeof(char) * len);
     new_s[len] = '\0';
     return new_s;
 }

@@ -46,7 +46,7 @@ void init_itemtypes();
 
 
 
-item_copy item_copy_memcpy;
+item_copy item_copy_memmove;
 item_delete item_delete_noop;
 
 
