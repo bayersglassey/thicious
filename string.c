@@ -2,83 +2,62 @@
 
 /*
     Primary export: struct string
-    Wraps a '\0'-terminated string.
-    The struct string knows the size of the char* buffer, and the end of the string (location of the '\0').
+    Wraps a '\0'-terminated string stored in a char* buffer.
     The buffer is guaranteed not to be a NULL pointer, so that it's always safe to use
     with strlen, printf, etc which expect non-NULL pointers to '\0'-terminated strings.
 */
 
 
 #include <stdlib.h> // size_t, malloc, realloc, free
-#include <stdio.h> // perror, fprintf, stderr
 
+#include "err_print.h"
 #include "string.h"
-
-
-//
-// ERROR-PRINTING FUNCTIONS:
-//
-void err_print_NULL(const char *FUN_NAME, const char *type_name){
-    fprintf(stderr, "%s: Was passed NULL %s\n", FUN_NAME, type_name);
-}
-void err_print_buffer(const char *FUN_NAME, size_t size){
-    fprintf(stderr, "%s: Could not allocate buffer with size %i\n", FUN_NAME, size);
-    perror("perror")
-}
-void err_print_alloc(const char *FUN_NAME, const char *type_name){
-    fprintf(stderr, "%s: Could not allocate %s\n", FUN_NAME, type_name);
-    perror("perror")
-}
-void err_print_neg_len(const char *FUN_NAME, size_t len){
-    fprintf(stderr, "%s: Was passed negative length: %i\n", FUN_NAME, len);
-}
-
 
 
 
 const char *empty_string = "";
 
 struct string {
-    size_t size; // size of data buffer
-    char *data; // '\0'-terminated string -- either we own it, or it points to empty_string
-    char *data_end; // location of terminating '\0' in data buffer
+
+    // buf: Pointer to '\0'-terminated string -- either we own it, or it points to empty_string.
+    // If we own the buffer, then *(size_t*)(buf - sizeof(size_t)) is the size of the buffer (not including the size_t itself).
+    char *buf;
+
+    // len: length of the string
+    size_t len;
+
 };
 
-int string_init(struct string *ptr, size_t len){
+int string_init(struct string *ptr, size_t size){
     // returns 0 on success, -1 on failure
     const char *FUN_NAME = "string_init";
     if(ptr==NULL){
         err_print_NULL(FUN_NAME, "struct string");
         return -1;
     }
-    if(len<0){
-        err_print_neg_len(FUN_NAME, len);
-        goto fail;
-    }
-    size_t size = len+1;
-    ptr->size=size;
     if(size>1){
-        ptr->data = malloc(size);
-        if(ptr->data == NULL){
+        ptr->buf = malloc(sizeof(size_t)+size);
+        if(ptr->buf == NULL){
             err_print_buffer(FUN_NAME, size);
             goto fail;
         }
-        ptr->data[0] = '\0';
+        (size_t*)ptr->buf = size;
+        ptr->buf += sizeof(size_t);
+        ptr->buf[0] = '\0';
     }else{
-        ptr->data = empty_string;
+        ptr->buf = empty_string;
     }
-    ptr->data_end = ptr->data;
+    ptr->len = 0;
     return 0;
 fail:
-    ptr->size=1;
-    ptr->data = empty_string;
-    ptr->data_end = ptr->data;
+    ptr->buf = empty_string;
+    ptr->len = 0;
     return -1;
 }
 
 void string_cleanup(struct string *ptr){
     if(ptr==NULL)return;
-    if(ptr->data != empty_string)free(ptr->data);
+    if(ptr->buf != empty_string)free(ptr->buf - sizeof(size_t));
 }
 
 struct string *string_create(size_t size){
@@ -90,6 +69,7 @@ struct string *string_create(size_t size){
         return NULL;
     }
     if(string_init(ptr, size) < 0){
+        err_print_chain(FUN_NAME);
         return NULL;
     }
     return ptr;
@@ -102,42 +82,41 @@ void string_destroy(struct string *ptr){
 
 
 
-size_t string_len(struct string *ptr){
+size_t string_buf_size(struct string *ptr){
+    // Returns the number of chars in the buffer -- does not include the size_t stored before it
     if(ptr==NULL)return 0;
-    return ptr->data_end - ptr->data;
+    if(ptr->buf == empty_string)return 1;
+    return *(size_t*)(ptr->buf - sizeof(size_t));
 }
 
-int string_set_len_limit(struct string *ptr, size_t len){
+int string_buf_resize(struct string *ptr, size_t new_size){
     // returns 0 on success, -1 on failure
-    const char *FUN_NAME = "string_set_len_limit";
+    const char *FUN_NAME = "string_buf_resize";
     if(ptr==NULL){
         err_print_NULL(FUN_NAME, "struct string");
         return -1;
     }
-    if(len<0){
-        err_print_neg_len(FUN_NAME, len);
-        return -1;
-    }
-    size_t size = len+1;
-    if(size < ptr->size){
-        size = ptr->size;
+    size_t min_size = ptr->len + 1;
+    if(new_size < min_size){
+        new_size = min_size;
     }
     if(size > 1){
-        if(ptr->data != empty_string){
-            ptr->data = realloc(ptr->data, size);
+        if(ptr->buf != empty_string){
+            ptr->buf = realloc(ptr->buf - sizeof(size_t), new_size);
         }else{
-            ptr->data = malloc(size);
+            ptr->buf = malloc(new_size);
         }
-        if(ptr==NULL){
-            err_print_buffer(FUN_NAME, size);
-            return NULL;
+        if(ptr->buf==NULL){
+            err_print_buffer(FUN_NAME, new_size);
+            return -1;
         }
+        (size_t*)ptr->buf = new_size;
+        ptr->buf += sizeof(size_t);
     }else{
-        if(ptr->data != empty_string){
-            free(ptr->data);
+        if(ptr->buf != empty_string){
+            free(ptr->buf - sizeof(size_t));
+            ptr->buf = empty_string;
         }
-        ptr->data = empty_string;
-        ptr->data_end = ptr->data;
     }
     return 0;
 }

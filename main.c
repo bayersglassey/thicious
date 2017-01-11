@@ -4,6 +4,7 @@
 
 #include <stdio.h> // getc(), EOF, FILE, size_t, perror
 
+#include "err_print.h"
 #include "string" // struct string
 #include "lexer.h" // struct token, struct tokenlist_node, struct tokenlist, struct lexer
 
@@ -17,41 +18,43 @@
 
 
 struct string get_line(FILE *stream){
-
-    // !!! UNFINISHED
+    const char *FUN_NAME = "get_line";
 
     if(stream==NULL)stream = stdin;
 
     size_t buf_size = 8;
+    size_t buf_used = 0;
 
     struct string string;
     if(string_init(&string, buf_size) < 0){
+        err_print_chain(FUN_NAME);
         return string;
     }
-    size_t buf_used = 0;
 
     char c = getc(stream);
     while(c != EOF){
-        if(buf_used >= max_len){
+        if(buf_used >= buf_size){
             buf_size *= 2;
             if(string_resize(&string, buf_size) < 0){
+                err_print_chain(FUN_NAME);
                 break;
             }
         }
-        string.data[buf_used]=c;
-        len++;
-        string.data[buf_used]='\0';
+        string.buf[buf_used]=c;
+        buf_used++;
         c = getc(stream);
     }
-    return ;
+    string.buf[buf_used]='\0';
+    return string;
 }
 
 int main(){
     struct lexer *lexer=lexer_create();
 
     do{
-        char *line = get_line(); // somehow.
-        struct tokenlist *tokenlist = lexer->lex(line);
+        struct string line = get_line();
+
+        struct tokenlist *tokenlist = lexer->lex(line->buf);
 
         struct tokenlist_node *node = tokenlist->start;
         struct tokenlist_node *end = tokenlist->end;

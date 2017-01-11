@@ -34,7 +34,7 @@ struct token *tokenlist_peek(struct tokenlist *tokenlist, int n);
 
 struct lexer *lexer_create();
 void lexer_destroy(struct lexer *ptr);
-struct tokenlist *lexer_lex(struct lexer *lexer, const char *text);
+struct tokenlist *lexer_lex(struct lexer *lexer, char *text);
 
 
 #endif

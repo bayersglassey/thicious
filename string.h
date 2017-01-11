@@ -12,7 +12,7 @@ void string_cleanup(struct string *ptr);
 struct string *string_create(size_t size);
 void string_destroy(struct string *ptr);
 
-size_t string_len(struct string *ptr);
-int string_set_len_limit(struct string *ptr, size_t len);
+size_t string_buf_size(struct string *ptr);
+int string_buf_resize(struct string *ptr, size_t new_size);
 
 #endif
