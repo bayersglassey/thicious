@@ -4,6 +4,7 @@
 
 #include <stdio.h> // getc(), EOF, FILE, size_t, perror
 
+#include "string" // struct string
 #include "lexer.h" // struct token, struct tokenlist_node, struct tokenlist, struct lexer
 
 
@@ -14,50 +15,35 @@
 // It is required that memcpying, moving, etc a value does not invalidate its data.
 
 
-struct string {
-    size_t size;
-    char *data;
-};
 
-int string_init(struct string *ptr, size_t size){
-    // returns 0 on success, -1 on failure
-    if(ptr==NULL)return;
-    ptr->size=size;
-    if(size>0){
-        ptr->data = malloc(size);
-        if(ptr->data == NULL){
-            perror("Could not allocate struct tokenlist_node");
-            str->size=0;
-            return -1;
-        }
-        ptr->data[0] = '0';
-    }
-    return 0;
-}
+struct string get_line(FILE *stream){
 
-void string_cleanup(struct string *ptr){
-    if(ptr==NULL)return;
-    if(ptr->size>0)free(ptr->data);
-}
+    // !!! UNFINISHED
 
-struct string *string_create(size_t size){
-    // returns pointer on success, NULL on failure
-    char *ptr = malloc(sizeof(struct string));
-    ptr[0] = '0';
-    return ptr;
-}
+    if(stream==NULL)stream = stdin;
 
-void string_destroy(struct string *ptr){
-    if(ptr==NULL)return;
-    string_cleanup(ptr);
-    free(ptr);
-}
-
-
-
-char *get_line(FILE *stream){
     size_t buf_size = 8;
-    char *
+
+    struct string string;
+    if(string_init(&string, buf_size) < 0){
+        return string;
+    }
+    size_t buf_used = 0;
+
+    char c = getc(stream);
+    while(c != EOF){
+        if(buf_used >= max_len){
+            buf_size *= 2;
+            if(string_resize(&string, buf_size) < 0){
+                break;
+            }
+        }
+        string.data[buf_used]=c;
+        len++;
+        string.data[buf_used]='\0';
+        c = getc(stream);
+    }
+    return ;
 }
 
 int main(){
