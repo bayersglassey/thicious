@@ -2,35 +2,59 @@
 
 /*
     Primary export: struct string
-    Wraps a '\0'-terminated string stored in a char* buffer.
-    The buffer is guaranteed not to be a NULL pointer, so that it's always safe to use
-    with strlen, printf, etc which expect non-NULL pointers to '\0'-terminated strings.
+    Wraps a '\0'-terminated UTF-8 string.
 */
 
 
 #include <stdlib.h> // size_t, malloc, realloc, free
 #include <stdbool.h> // true, false, bool
 
-#include "err_print.h"
+#include "err_print.h" // err_print_...
+#include "buffer.h" // struct buffer, buffer_...
 #include "string.h"
 
 
+// How many chars can be stored directly in a struct string (before having to malloc a buffer for them)
+static const size_t MAX_UNBUFFERED_CHARS = 4;
 
-const char *empty_string = "";
 
-struct string {
+static struct type {
+    const char *name;
+}
 
-    // buf: Pointer to '\0'-terminated string -- either we own it, or it points to empty_string, or it's NULL if we want to indicate an error.
-    // If we own the buffer, then *(size_t*)(buf - sizeof(size_t)) is the size of the buffer (not including the size_t itself).
-    // If we're representing an error, then len is 0 and buf is NULL.
-    char *buf;
+struct type type_string = {.name = ""};
 
-    // len: length of the string
-    size_t len;
 
+
+struct string_data {
+    size_t len; // length of the string (in UTF-8 codepoints, not including terminating '\0')
+    char data[];
 };
 
-struct string string_err(){
+struct string {
+    char data[MAX_UNBUFFERED_CHARS];
+    struct buffer buffer;
+};
+
+
+struct string string_make_err(){
+    
+}
+bool string_is_err(struct string self);
+
+struct string string_make(size_t size);
+void string_unmake(struct string self);
+
+char *string_data(struct string self);
+size_t string_len(struct string self);
+struct string string_buf_resize(struct string self, size_t new_size);
+
+
+
+struct string string_make_err(){
+    // !!!
+    //
+    // 
     struct string self;
     self.buf = NULL;
     self.len = 0;
