@@ -9,6 +9,7 @@
 
 
 #include <stdlib.h> // size_t, malloc, realloc, free
+#include <stdbool.h> // true, false, bool
 
 #include "err_print.h"
 #include "string.h"
@@ -19,14 +20,40 @@ const char *empty_string = "";
 
 struct string {
 
-    // buf: Pointer to '\0'-terminated string -- either we own it, or it points to empty_string.
+    // buf: Pointer to '\0'-terminated string -- either we own it, or it points to empty_string, or it's NULL if we want to indicate an error.
     // If we own the buffer, then *(size_t*)(buf - sizeof(size_t)) is the size of the buffer (not including the size_t itself).
+    // If we're representing an error, then len is 0 and buf is NULL.
     char *buf;
 
     // len: length of the string
     size_t len;
 
 };
+
+struct string string_err(){
+    struct string self;
+    self.buf = NULL;
+    self.len = 0;
+    return self;
+}
+
+bool string_is_err(struct string self){
+    return self.buf == NULL;
+}
+
+struct string string_make(size_t size){
+    const char *FUN_NAME = "string_make";
+    struct string self;
+    if(string_init(&self, size) < 0){
+        err_print_chain(FUN_NAME);
+        return string_err();
+    }
+    return self;
+}
+
+void string_unmake(struct string self){
+    string_cleanup(&self);
+}
 
 int string_init(struct string *ptr, size_t size){
     // returns 0 on success, -1 on failure

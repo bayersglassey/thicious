@@ -4,9 +4,42 @@
 
 #include <stdio.h> // getc(), EOF, FILE, size_t, perror
 
-#include "err_print.h"
+#include "err_print.h" // err_print_NULL
 #include "string" // struct string
 #include "lexer.h" // struct token, struct tokenlist_node, struct tokenlist, struct lexer
+
+
+
+// Crap, I've been sucked into overdesigning things again. Strings, specifically.
+// I'm moving towards a struct string like:
+/*
+    struct string {
+        size_t len; // keeps track of terminating '\0'
+        size_t buf_size; // not necessary, but probably a good idea
+        char buf[];
+    };
+*/
+// ...and then always passing around pointers to these, with NULL being an error value (of course).
+// A similar design can be used for basically every type... OK BUT BUT:
+//
+// *** BUT, I want certain simple types to be usable directly, not via pointers!
+// Strings should be one of those things. Integers another.
+// Basically I want to be able to have one int and one pointer be the basic structure of everything.
+// Small values should fit directly into the int, with the pointer being NULL (or point to some static value).
+// Larger values will store malloced stuff in the pointer.
+//
+// So: all types' sizes should be 2*max(sizeof(int), sizeof(void*), sizeof(void(*)())) ...or something.
+//
+// What about type info?..
+// The pointer should never be NULL. Its first member for all types should be pointer to the type.
+// Each type should define a global value of itself for error, and (at least) one for 'only need to use the int, not the pointer'.
+//
+// For struct string, the int should basically not be used... since we would never want to modify it without modifying the buffer too.
+// OR IN FACT: I should be using it for single letters!.. so let's do UTF-8. All codepoints fit in 64 bits.
+
+
+
+
 
 
 
@@ -16,17 +49,25 @@
 // It is required that memcpying, moving, etc a value does not invalidate its data.
 
 
+// In C, if we want to be able to pass values around freely, every type should have one value which represents 'error'.
+// So when we design our own types, we should decide what their error values are.
+
 
 struct string get_line(FILE *stream){
+    // returns NULL on error
     const char *FUN_NAME = "get_line";
 
-    if(stream==NULL)stream = stdin;
+    if(stream==NULL){
+        err_print_NULL(FUN_NAME, "FILE");
+        return string_err();
+    }
 
+    const size_t max_buf_incr = 1024;
     size_t buf_size = 8;
     size_t buf_used = 0;
 
-    struct string string;
-    if(string_init(&string, buf_size) < 0){
+    struct string string = string_make(buf_size);
+    if(string_is_err(string)){
         err_print_chain(FUN_NAME);
         return string;
     }
@@ -34,10 +75,15 @@ struct string get_line(FILE *stream){
     char c = getc(stream);
     while(c != EOF){
         if(buf_used >= buf_size){
-            buf_size *= 2;
+
+            size_t buf_incr = buf_size;
+            if(buf_incr > max_buf_incr)buf_incr = max_buf_incr;
+
+            buf_size += buf_incr;
+
             if(string_resize(&string, buf_size) < 0){
                 err_print_chain(FUN_NAME);
-                break;
+                return string_to_err(string);
             }
         }
         string.buf[buf_used]=c;
