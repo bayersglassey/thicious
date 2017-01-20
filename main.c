@@ -55,10 +55,9 @@
 
 struct string get_line(FILE *stream){
     // returns NULL on error
-    const char *FUN_NAME = "get_line";
 
     if(stream==NULL){
-        err_print_NULL(FUN_NAME, "FILE");
+        err_print_NULL(__func__, "FILE");
         return string_err();
     }
 
@@ -68,7 +67,7 @@ struct string get_line(FILE *stream){
 
     struct string string = string_make(buf_size);
     if(string_is_err(string)){
-        err_print_chain(FUN_NAME);
+        err_print_chain(__func__);
         return string;
     }
 
@@ -82,7 +81,7 @@ struct string get_line(FILE *stream){
             buf_size += buf_incr;
 
             if(string_resize(&string, buf_size) < 0){
-                err_print_chain(FUN_NAME);
+                err_print_chain(__func__);
                 return string_to_err(string);
             }
         }
