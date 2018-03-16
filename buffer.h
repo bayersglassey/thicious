@@ -5,35 +5,35 @@
 #include <stdio.h> // size_t
 #include <stdbool.h> // bool
 
-#include "type.h" // struct type
+#include "type.h" // Type
 
 
-struct buffer_data;
-struct buffer;
+typedef struct buffer_data Buffer_data;
+typedef struct buffer Buffer;
 
 
 
 struct buffer_data {
-    struct type type;
+    Type type;
     size_t size; // length of the 'data' array
     char data[];
 };
 
 struct buffer {
-    struct buffer_data *data;
+    Buffer_data *data;
 };
 
 
 
-struct buffer buffer_make_err();
-bool buffer_is_err(struct buffer self);
+Buffer buffer_make_err();
+bool buffer_is_err(Buffer self);
 
-struct buffer buffer_make(struct type type, size_t size);
-void buffer_unmake(struct buffer self);
+Buffer buffer_make(Type, size_t size);
+void buffer_unmake(Buffer self);
 
-struct type buffer_type(struct buffer self);
-size_t buffer_size(struct buffer self);
-char *buffer_data(struct buffer self);
-struct buffer buffer_resize(struct buffer self, size_t new_size);
+Type buffer_type(Buffer self);
+size_t buffer_size(Buffer self);
+char *buffer_data(Buffer self);
+Buffer buffer_resize(Buffer self, size_t new_size);
 
 #endif

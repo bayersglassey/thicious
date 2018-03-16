@@ -1,0 +1,22 @@
+
+
+
+ - finish updating buffer.h, buffer.c to match new style: use X_static_init() to initialize static structs, and use typedef struct x X
+
+
+
+
+
+
+
+** OLD:
+
+
+ - change struct buffer from a struct to a typedef?..
+ - COMPILE BUFFER.C BY ITSELF AS A TEST. -> now it needs type.c, but anyway yeah
+
+
+ - finish buffer.h, buffer.c // DONE?..
+ - finish string.h, string.c // rename them to buffered string or something...
+ - finish main.c
+ - think about what else struct type should have...

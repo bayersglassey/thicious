@@ -15,6 +15,10 @@
     *** Having struct type contain struct type_data results in my struct type values not being considered constants.
     *** I want to use the pointers directly, after all.
 
+    First of all: let's move to using typedefs. Type, Buffer, etc.
+    Second of all: I guess we can't have struct literals in static initializers. Goddamit.
+        Anyway, that means we need a "static initialization" function for each type.
+        type_static_init() ?.. ya!
 
 */
 
@@ -30,11 +34,10 @@
 
 
 
-struct type type_stringbuf = {
-    .data = &(struct type_data){
-        .name = "stringbuf"
-    }
+struct type_data *type_data_stringbuf = &(struct type_data){
+    .name = "stringbuf"
 };
+
 
 
 
@@ -53,13 +56,15 @@ struct stringbuf {
 
 
 
-static struct buffer_data *buffer_data_stringbuf_err = &(struct buffer_data){
-    .type = type_stringbuf,
+struct buffer_data *buffer_data_stringbuf_err = &(struct buffer_data){
+    .type.data = type_data_stringbuf,
     .size = 0
 };
 
-static struct buffer_data *buffer_data_stringbuf_empty = &(struct buffer_data){
-    .type = type_stringbuf,
+struct buffer_data *buffer_data_stringbuf_empty = &(struct buffer_data){
+    .type = (const struct type){
+        .data = type_data_stringbuf
+    },
     .size = 1,
     .data = ""
 };

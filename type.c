@@ -2,8 +2,14 @@
 #include "type.h"
 
 
-const struct type type_NULL = {
-    .data = &(struct type_data){
-        .name = "NULL-type"
+Type type_NULL;
+
+
+
+void type_static_init(){
+    type_NULL = {
+        .data = &(struct type_data){
+            .name = "NULL-type"
+        }
     }
-};
+}

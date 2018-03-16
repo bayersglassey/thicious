@@ -8,8 +8,8 @@
 #include "type.h" // struct type
 
 
-struct stringbuf;
-extern struct type type_stringbuf;
+typedef struct stringbuf Stringbuf;
+extern Type type_stringbuf;
 
 
 struct stringbuf stringbuf_make_err();
